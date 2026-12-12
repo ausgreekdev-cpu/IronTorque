@@ -6,6 +6,8 @@ import type {
   JobRecord,
   PartRecord,
   QuoteRecord,
+  SubscriptionProvider,
+  SubscriptionStatus,
   SyncLogRecord,
   TimesheetRecord,
   Uuid,
@@ -81,6 +83,21 @@ export interface SyncCursorRow {
   last_server_updated_at: string;
 }
 
+/** Cached org_subscriptions snapshot for offline entitlement checks. */
+export interface EntitlementCacheRow {
+  org_id: Uuid;
+  provider: SubscriptionProvider;
+  status: SubscriptionStatus;
+  plan_tier: string | null;
+  seat_limit: number | null;
+  current_period_end: string | null;
+  external_customer_id: string | null;
+  external_sub_id: string | null;
+  updated_at: string;
+  /** When this snapshot was fetched from the server (drives the 7-day grace). */
+  fetched_at: string;
+}
+
 export class IronTorqueDB extends Dexie {
   jobs!: Table<JobRecord, string>;
   assets!: Table<AssetRecord, string>;
@@ -94,6 +111,7 @@ export class IronTorqueDB extends Dexie {
   media!: Table<MediaRow, string>;
   media_blobs!: Table<MediaBlobRow, string>;
   sync_state!: Table<SyncCursorRow, string>;
+  entitlements!: Table<EntitlementCacheRow, string>;
 
   constructor(name: string) {
     super(name);
@@ -111,6 +129,7 @@ export class IronTorqueDB extends Dexie {
       media: "id, org_id, job_id, status",
       media_blobs: "id",
       sync_state: "table_name",
+      entitlements: "org_id, fetched_at",
     });
   }
 }
