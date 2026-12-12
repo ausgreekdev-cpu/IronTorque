@@ -54,16 +54,15 @@ jobs:
     if: github.ref == 'refs/heads/main' && github.event_name == 'push'
     runs-on: ubuntu-latest
     strategy:
+      fail-fast: false
       matrix:
         include:
           - app: "@irontorque/web-admin"
+            app_path: web-admin
             site_id_secret: NETLIFY_SITE_ID_ADMIN
-            dist: apps/web-admin/dist
-            functions: apps/web-admin/netlify/functions
           - app: "@irontorque/client-portal"
+            app_path: client-portal
             site_id_secret: NETLIFY_SITE_ID_PORTAL
-            dist: apps/client-portal/dist
-            functions: apps/client-portal/netlify/functions
     steps:
       - uses: actions/checkout@v4
       - uses: pnpm/action-setup@v4
@@ -79,8 +78,11 @@ jobs:
           VITE_PUBLIC_APP_URL: ${{ env.PUBLIC_WEB_URL }}
           VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
           VITE_SUPABASE_PUBLISHABLE_KEY: ${{ secrets.VITE_SUPABASE_PUBLISHABLE_KEY }}
+      # Run inside the app dir: at repo root the Netlify CLI detects the
+      # pnpm monorepo's multiple projects and refuses to deploy.
       - name: Deploy ${{ matrix.app }} to Netlify
-        run: npx netlify-cli deploy --prod --dir=${{ matrix.dist }} --functions=${{ matrix.functions }} --site=${{ secrets[matrix.site_id_secret] }}
+        working-directory: apps/${{ matrix.app_path }}
+        run: npx netlify-cli deploy --prod --dir=dist --functions=netlify/functions --site=${{ secrets[matrix.site_id_secret] }}
         env:
           NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
 
