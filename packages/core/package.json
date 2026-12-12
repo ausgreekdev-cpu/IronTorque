@@ -18,6 +18,8 @@
     "zod": "^3.24.4"
   },
   "devDependencies": {
-    "typescript": "^5.8.3"
+    "fake-indexeddb": "^6.0.0",
+    "typescript": "^5.8.3",
+    "vitest": "^3.1.2"
   }
 }
