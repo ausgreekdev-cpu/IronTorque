@@ -7,6 +7,7 @@ import {
 } from "@irontorque/core";
 import type { Session } from "@supabase/supabase-js";
 import { AccountActions } from "./AccountActions.js";
+import { HardwarePanel } from "./HardwarePanel.js";
 import { supabase } from "./supabase.js";
 
 type GateState = "loading" | "active" | "inactive";
@@ -152,6 +153,7 @@ export function App() {
           automatically when coverage returns.
         </p>
       )}
+      <HardwarePanel />
       {BillingPanel ? <BillingPanel /> : null}
       <AccountActions orgId={orgId} onSignedOut={() => setSession(null)} />
     </main>
