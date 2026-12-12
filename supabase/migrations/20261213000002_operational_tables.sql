@@ -246,84 +246,84 @@ alter table public.sync_mutation_ids    force  row level security;
 -- client_portal_tokens & sync_mutation_ids intentionally have NO policies:
 -- they are touched only by service_role endpoints and the definer RPC below.
 
-create policy "assets: org isolation" on public.assets for select to authenticated
+create policy "assets: org select" on public.assets for select to authenticated
   using (org_id = (select public.active_org_id()));
-create policy "assets: org isolation" on public.assets for insert to authenticated
+create policy "assets: org insert" on public.assets for insert to authenticated
   with check (org_id = (select public.active_org_id()));
-create policy "assets: org isolation" on public.assets for update to authenticated
+create policy "assets: org update" on public.assets for update to authenticated
   using (org_id = (select public.active_org_id()))
   with check (org_id = (select public.active_org_id()));
-create policy "assets: org isolation" on public.assets for delete to authenticated
+create policy "assets: org delete" on public.assets for delete to authenticated
   using (org_id = (select public.active_org_id()));
 
-create policy "jobs: org isolation" on public.jobs for select to authenticated
+create policy "jobs: org select" on public.jobs for select to authenticated
   using (org_id = (select public.active_org_id()));
-create policy "jobs: org isolation" on public.jobs for insert to authenticated
+create policy "jobs: org insert" on public.jobs for insert to authenticated
   with check (org_id = (select public.active_org_id()));
-create policy "jobs: org isolation" on public.jobs for update to authenticated
+create policy "jobs: org update" on public.jobs for update to authenticated
   using (org_id = (select public.active_org_id()))
   with check (org_id = (select public.active_org_id()));
-create policy "jobs: org isolation" on public.jobs for delete to authenticated
+create policy "jobs: org delete" on public.jobs for delete to authenticated
   using (org_id = (select public.active_org_id()));
 
-create policy "inspections: org isolation" on public.inspections for select to authenticated
+create policy "inspections: org select" on public.inspections for select to authenticated
   using (org_id = (select public.active_org_id()));
-create policy "inspections: org isolation" on public.inspections for insert to authenticated
+create policy "inspections: org insert" on public.inspections for insert to authenticated
   with check (org_id = (select public.active_org_id()));
-create policy "inspections: org isolation" on public.inspections for update to authenticated
+create policy "inspections: org update" on public.inspections for update to authenticated
   using (org_id = (select public.active_org_id()))
   with check (org_id = (select public.active_org_id()));
-create policy "inspections: org isolation" on public.inspections for delete to authenticated
+create policy "inspections: org delete" on public.inspections for delete to authenticated
   using (org_id = (select public.active_org_id()));
 
-create policy "parts: org isolation" on public.parts for select to authenticated
+create policy "parts: org select" on public.parts for select to authenticated
   using (org_id = (select public.active_org_id()));
-create policy "parts: org isolation" on public.parts for insert to authenticated
+create policy "parts: org insert" on public.parts for insert to authenticated
   with check (org_id = (select public.active_org_id()));
-create policy "parts: org isolation" on public.parts for update to authenticated
+create policy "parts: org update" on public.parts for update to authenticated
   using (org_id = (select public.active_org_id()))
   with check (org_id = (select public.active_org_id()));
-create policy "parts: org isolation" on public.parts for delete to authenticated
+create policy "parts: org delete" on public.parts for delete to authenticated
   using (org_id = (select public.active_org_id()));
 
-create policy "timesheets: org isolation" on public.timesheets for select to authenticated
+create policy "timesheets: org select" on public.timesheets for select to authenticated
   using (org_id = (select public.active_org_id()));
-create policy "timesheets: org isolation" on public.timesheets for insert to authenticated
+create policy "timesheets: org insert" on public.timesheets for insert to authenticated
   with check (org_id = (select public.active_org_id()));
-create policy "timesheets: org isolation" on public.timesheets for update to authenticated
+create policy "timesheets: org update" on public.timesheets for update to authenticated
   using (org_id = (select public.active_org_id()))
   with check (org_id = (select public.active_org_id()));
-create policy "timesheets: org isolation" on public.timesheets for delete to authenticated
+create policy "timesheets: org delete" on public.timesheets for delete to authenticated
   using (org_id = (select public.active_org_id()));
 
-create policy "sync_logs: org isolation" on public.sync_logs for select to authenticated
+create policy "sync_logs: org select" on public.sync_logs for select to authenticated
   using (org_id = (select public.active_org_id()));
-create policy "sync_logs: org isolation" on public.sync_logs for insert to authenticated
+create policy "sync_logs: org insert" on public.sync_logs for insert to authenticated
   with check (org_id = (select public.active_org_id()));
-create policy "sync_logs: org isolation" on public.sync_logs for update to authenticated
+create policy "sync_logs: org update" on public.sync_logs for update to authenticated
   using (org_id = (select public.active_org_id()))
   with check (org_id = (select public.active_org_id()));
-create policy "sync_logs: org isolation" on public.sync_logs for delete to authenticated
+create policy "sync_logs: org delete" on public.sync_logs for delete to authenticated
   using (org_id = (select public.active_org_id()));
 
-create policy "quotes: org isolation" on public.quotes for select to authenticated
+create policy "quotes: org select" on public.quotes for select to authenticated
   using (org_id = (select public.active_org_id()));
-create policy "quotes: org isolation" on public.quotes for insert to authenticated
+create policy "quotes: org insert" on public.quotes for insert to authenticated
   with check (org_id = (select public.active_org_id()));
-create policy "quotes: org isolation" on public.quotes for update to authenticated
+create policy "quotes: org update" on public.quotes for update to authenticated
   using (org_id = (select public.active_org_id()))
   with check (org_id = (select public.active_org_id()));
-create policy "quotes: org isolation" on public.quotes for delete to authenticated
+create policy "quotes: org delete" on public.quotes for delete to authenticated
   using (org_id = (select public.active_org_id()));
 
-create policy "invoices: org isolation" on public.invoices for select to authenticated
+create policy "invoices: org select" on public.invoices for select to authenticated
   using (org_id = (select public.active_org_id()));
-create policy "invoices: org isolation" on public.invoices for insert to authenticated
+create policy "invoices: org insert" on public.invoices for insert to authenticated
   with check (org_id = (select public.active_org_id()));
-create policy "invoices: org isolation" on public.invoices for update to authenticated
+create policy "invoices: org update" on public.invoices for update to authenticated
   using (org_id = (select public.active_org_id()))
   with check (org_id = (select public.active_org_id()));
-create policy "invoices: org isolation" on public.invoices for delete to authenticated
+create policy "invoices: org delete" on public.invoices for delete to authenticated
   using (org_id = (select public.active_org_id()));
 
 -- ---------------------------------------------------------------------------
