@@ -1,0 +1,7 @@
+packages:
+  - 'apps/*'
+  - 'packages/*'
+
+# pnpm 11+ ignores dependency build scripts unless allowlisted here.
+allowBuilds:
+  esbuild: true

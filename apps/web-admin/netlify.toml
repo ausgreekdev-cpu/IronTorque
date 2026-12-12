@@ -1,0 +1,28 @@
+[build]
+  command = "pnpm --filter @irontorque/web-admin build"
+  publish = "dist"
+
+[build.environment]
+  NODE_VERSION = "20"
+
+[[redirects]]
+  from = "/api/webhooks/eld/*"
+  to = "/.netlify/functions/eld-webhook?rest=:splat"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/api/integrations/xero/callback"
+  to = "/.netlify/functions/xero-oauth-callback"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200
+  force = false
+
+[functions]
+  directory = "netlify/functions"
+  node_bundler = "esbuild"
