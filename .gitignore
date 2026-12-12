@@ -1,0 +1,16 @@
+node_modules/
+dist/
+.netlify/
+.env
+.env.local
+.env.*.local
+*.log
+.DS_Store
+coverage/
+apps/field-mobile/android/app/build/
+apps/field-mobile/android/build/
+apps/field-mobile/android/.gradle/
+apps/field-mobile/android/local.properties
+apps/field-mobile/ios/
+*.keystore
+key.properties

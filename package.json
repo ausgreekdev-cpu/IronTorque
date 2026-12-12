@@ -1,0 +1,18 @@
+{
+  "name": "irontorque-ops",
+  "private": true,
+  "version": "5.0.0",
+  "description": "IronTorque Ops v5 — multi-tenant SaaS monorepo (web-admin, field-mobile, client-portal)",
+  "engines": {
+    "node": ">=20",
+    "pnpm": ">=10"
+  },
+  "scripts": {
+    "dev:admin": "pnpm --filter @irontorque/web-admin dev",
+    "dev:mobile": "pnpm --filter @irontorque/field-mobile dev",
+    "dev:portal": "pnpm --filter @irontorque/client-portal dev",
+    "typecheck": "pnpm --filter @irontorque/core run typecheck && pnpm --filter @irontorque/web-admin run typecheck && pnpm --filter @irontorque/field-mobile run typecheck && pnpm --filter @irontorque/client-portal run typecheck",
+    "build:all": "pnpm --filter @irontorque/web-admin run build && pnpm --filter @irontorque/field-mobile run build && pnpm --filter @irontorque/client-portal run build",
+    "test": "pnpm --filter @irontorque/core run test"
+  }
+}
