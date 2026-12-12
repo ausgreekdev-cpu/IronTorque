@@ -82,7 +82,7 @@ jobs:
       # pnpm monorepo's multiple projects and refuses to deploy.
       - name: Deploy ${{ matrix.app }} to Netlify
         working-directory: apps/${{ matrix.app_path }}
-        run: npx netlify-cli deploy --prod --dir=dist --functions=netlify/functions --site=${{ secrets[matrix.site_id_secret] }}
+        run: npx netlify-cli deploy --prod --no-build --dir=dist --functions=netlify/functions --site=${{ secrets[matrix.site_id_secret] }}
         env:
           NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
 
@@ -141,7 +141,7 @@ jobs:
           echo "${{ secrets.ANDROID_KEYSTORE_BASE64 }}" | base64 --decode > android/app/release.keystore
           cd android
           ./gradlew bundleProdRelease \
-            -Pandroid.injected.signing.store.file=release.keystore \
+            -Pandroid.injected.signing.store.file="$PWD/app/release.keystore" \
             -Pandroid.injected.signing.store.password="${{ secrets.ANDROID_KEYSTORE_PASSWORD }}" \
             -Pandroid.injected.signing.key.alias="${{ secrets.ANDROID_KEY_ALIAS }}" \
             -Pandroid.injected.signing.key.password="${{ secrets.ANDROID_KEY_PASSWORD }}"
