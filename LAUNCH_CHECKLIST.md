@@ -119,15 +119,12 @@ toolchain), Android SDK platform 36 + build-tools, NDK
 sdkmanager "platforms;android-36" "build-tools;36.0.0" "ndk;28.0.12433566"
 ```
 
-> **compileSdk note (known conflict):** this repo pins
-> `compileSdkVersion = 36` / `targetSdkVersion = 36` per the Android 16
-> spec. The Capacitor 9 template's AndroidX dependencies
-> (`androidx.core:1.19.1`) require compileSdk ≥ 37 to *compile*, while
-> targetSdk 36 (the Play-relevant behaviour pin) is unaffected. Gradle
-> configuration verifies cleanly (`./gradlew :app:tasks`). To produce the
-> AAB with the Cap 9 stack, set `compileSdkVersion = 37` in
-> `android/variables.gradle` (keep `targetSdkVersion = 36`), or pin the
-> Capacitor 8 stack whose libraries compile against SDK 36.
+> **compileSdk resolution:** the Capacitor 9 template's AndroidX
+> dependencies (`androidx.core:1.19.1`) require compileSdk ≥ 37 to
+> *compile*, so `android/variables.gradle` pins `compileSdkVersion = 37`
+> with `targetSdkVersion = 36` (the Android 16 behaviour pin Play checks)
+> — this is what CI (.github/workflows/ci-deploy.yml) builds. Alternative:
+> pin the Capacitor 8 stack whose libraries compile against SDK 36.
 
 Signing: generate an upload key once (never commit it — `*.keystore` and
 `key.properties` are gitignored) and add a `signingConfigs.release`
@@ -198,6 +195,8 @@ Portal demo link (dev/staging):
 | 3 | `pnpm --filter @irontorque/core test` + typecheck | ✅ 12/12 → 19/19 with Phase 4 |
 | 4 | `VITE_IS_NATIVE_ANDROID=true pnpm --filter @irontorque/field-mobile build` + grep `dist/` | ✅ zero `stripe.com`/`checkout.stripe`/`@stripe`; BillingPanel chunk eliminated (present in web build) |
 | 5 | `pnpm --filter @irontorque/field-mobile build && npx cap sync android` + `./gradlew :app:tasks` | ✅ 6 plugins synced; Gradle config valid, dev/staging/prod tasks resolve |
+| CI | `.github/workflows/ci-deploy.yml` installed (pnpm 12, Node 24, tests in `verify`) | pushed on PR; deploy jobs run on `main` when secrets are configured |
+| AAB | `./gradlew :app:bundleProdRelease` (JDK 21, compileSdk 37/targetSdk 36) | ✅ unsigned 15 MB bundle built locally; `zipalign -v -c -P 16 4` verification successful. CI builds the signed bundle with injected keystore secrets |
 | 6 | `pnpm typecheck && pnpm build:all` | ✅ (see below) |
 
 Phase 6 gate output is appended to this file’s commit message; re-run

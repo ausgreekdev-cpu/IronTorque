@@ -1,0 +1,147 @@
+name: IronTorque Ops CI/CD
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  PUBLIC_WEB_URL: "https://irontorque.netlify.app"
+
+jobs:
+  # 1. Workspace Typecheck, Test & Build Verification
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 12
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm typecheck
+      - run: pnpm test
+      - run: pnpm build:all
+
+  # 2. Push Versioned Supabase Migrations (Main Only)
+  deploy-supabase:
+    needs: verify
+    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+    runs-on: ubuntu-latest
+    env:
+      SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+      SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
+      SUPABASE_PROJECT_ID: ${{ secrets.SUPABASE_PROJECT_ID }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: supabase/setup-cli@v1
+        with:
+          version: latest
+      - run: supabase link --project-ref "$SUPABASE_PROJECT_ID"
+      - run: supabase db push
+
+  # 3. Deploy Web Admin (https://irontorque.netlify.app) & Client Portal to Netlify
+  deploy-netlify:
+    needs: deploy-supabase
+    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        include:
+          - app: "@irontorque/web-admin"
+            site_id_secret: NETLIFY_SITE_ID_ADMIN
+            dist: apps/web-admin/dist
+            functions: apps/web-admin/netlify/functions
+          - app: "@irontorque/client-portal"
+            site_id_secret: NETLIFY_SITE_ID_PORTAL
+            dist: apps/client-portal/dist
+            functions: apps/client-portal/netlify/functions
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 12
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm --filter ${{ matrix.app }} build
+        env:
+          VITE_PUBLIC_APP_URL: ${{ env.PUBLIC_WEB_URL }}
+          VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
+          VITE_SUPABASE_PUBLISHABLE_KEY: ${{ secrets.VITE_SUPABASE_PUBLISHABLE_KEY }}
+      - name: Deploy ${{ matrix.app }} to Netlify
+        run: npx netlify-cli deploy --prod --dir=${{ matrix.dist }} --functions=${{ matrix.functions }} --site=${{ secrets[matrix.site_id_secret] }}
+        env:
+          NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
+
+  # 4. Build & Sign Android 16 (API 36) Release AAB
+  build-android:
+    needs: verify
+    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 12
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: android-actions/setup-android@v3
+      - name: Install Android SDK packages (API 36/37, NDK 28 for 16 KB alignment)
+        run: |
+          yes | sdkmanager --licenses >/dev/null 2>&1 || true
+          sdkmanager --install "platforms;android-36" "platforms;android-37" "build-tools;37.0.0" "ndk;28.0.12433566"
+
+      - run: pnpm install --frozen-lockfile
+
+      - name: Build Native Android Web Bundle (Stripe Stripped)
+        run: pnpm --filter @irontorque/field-mobile build
+        env:
+          VITE_IS_NATIVE_ANDROID: "true"
+          VITE_PUBLIC_APP_URL: ${{ env.PUBLIC_WEB_URL }}
+          VITE_PRIVACY_POLICY_URL: "${{ env.PUBLIC_WEB_URL }}/privacy-policy"
+          VITE_ACCOUNT_DELETION_URL: "${{ env.PUBLIC_WEB_URL }}/account-deletion"
+          VITE_DELETE_ACCOUNT_URL: "${{ env.PUBLIC_WEB_URL }}/.netlify/functions/delete-account"
+          VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
+          VITE_SUPABASE_PUBLISHABLE_KEY: ${{ secrets.VITE_SUPABASE_PUBLISHABLE_KEY }}
+
+      - name: Guard - Verify Zero Stripe References in Mobile Bundle
+        run: |
+          if grep -riE "checkout\.stripe|@stripe|stripe\.com" apps/field-mobile/dist; then
+            echo "ERROR: Stripe reference found in Android bundle!"
+            exit 1
+          fi
+
+      - name: Sync Capacitor & Build Signed Prod AAB
+        working-directory: apps/field-mobile
+        run: |
+          npx cap sync android
+          echo "${{ secrets.ANDROID_KEYSTORE_BASE64 }}" | base64 --decode > android/app/release.keystore
+          cd android
+          ./gradlew bundleProdRelease \
+            -Pandroid.injected.signing.store.file=release.keystore \
+            -Pandroid.injected.signing.store.password="${{ secrets.ANDROID_KEYSTORE_PASSWORD }}" \
+            -Pandroid.injected.signing.key.alias="${{ secrets.ANDROID_KEY_ALIAS }}" \
+            -Pandroid.injected.signing.key.password="${{ secrets.ANDROID_KEY_PASSWORD }}"
+
+      - name: Upload Signed AAB Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: irontorque-ops-prod-aab
+          path: apps/field-mobile/android/app/build/outputs/bundle/prodRelease/*.aab
