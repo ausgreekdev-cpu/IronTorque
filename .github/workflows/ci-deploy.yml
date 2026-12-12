@@ -82,7 +82,7 @@ jobs:
       # pnpm monorepo's multiple projects and refuses to deploy.
       - name: Deploy ${{ matrix.app }} to Netlify
         working-directory: apps/${{ matrix.app_path }}
-        run: npx netlify-cli deploy --prod --no-build --dir=dist --functions=netlify/functions --site=${{ secrets[matrix.site_id_secret] }}
+        run: npx netlify-cli deploy --prod --no-build --dir="$PWD/dist" --functions="$PWD/netlify/functions" --site=${{ secrets[matrix.site_id_secret] }}
         env:
           NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
 
