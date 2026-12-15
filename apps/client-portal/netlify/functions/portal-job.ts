@@ -37,7 +37,9 @@ function sha256Hex(value: string): string {
 
 async function supabaseGet(path: string): Promise<{ status: number; data: unknown }> {
   const url = process.env.SUPABASE_URL;
-  const serviceKey = process.env.SUPABASE_SECRET_KEY;
+  const serviceKey =
+    process.env.SUPABASE_SECRET_KEY ??
+    process.env.SUPABASE_SERVICE_ROLE_KEY;
   if (!url || !serviceKey) throw new Error("SUPABASE_URL / SUPABASE_SECRET_KEY not configured");
   const res = await fetch(`${url}/rest/v1/${path}`, {
     headers: { apikey: serviceKey, authorization: `Bearer ${serviceKey}` },
@@ -52,7 +54,10 @@ export async function handler(event: NetlifyEvent): Promise<NetlifyResponse> {
   if (event.httpMethod !== "GET") return json(405, { error: "method_not_allowed" });
   const token = event.queryStringParameters?.token;
   if (!token) return UNAUTHORIZED();
-  if (!process.env.SUPABASE_URL || !process.env.SUPABASE_SECRET_KEY) {
+  if (
+    !process.env.SUPABASE_URL ||
+    !(process.env.SUPABASE_SECRET_KEY ?? process.env.SUPABASE_SERVICE_ROLE_KEY)
+  ) {
     return json(503, { error: "not_configured" });
   }
 

@@ -20,7 +20,7 @@ never be prefixed `VITE_`.
 | `VITE_SUPABASE_URL` | `http://127.0.0.1:54321` | staging project URL | prod project URL | Netlify (per context) |
 | `VITE_SUPABASE_PUBLISHABLE_KEY` | local publishable key | staging key | prod key | Netlify |
 | `SUPABASE_URL` | `http://127.0.0.1:54321` | staging project URL | prod project URL | Netlify functions |
-| `SUPABASE_SECRET_KEY` | local secret key | staging secret | prod secret | Netlify functions |
+| `SUPABASE_SECRET_KEY` (or legacy `SUPABASE_SERVICE_ROLE_KEY` fallback) | local secret key | staging secret | prod secret | Netlify functions |
 | `SUPABASE_PUBLISHABLE_KEY` | (functions may reuse it as apikey) | … | … | Netlify functions |
 | `STRIPE_SECRET_KEY` | `sk_test_…` | `sk_test_…` | `sk_live_…` | Netlify functions |
 | `STRIPE_WEBHOOK_SECRET` | from Stripe CLI/`listen` | staging endpoint secret | prod endpoint secret | Netlify functions |

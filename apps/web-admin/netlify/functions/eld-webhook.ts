@@ -75,7 +75,9 @@ async function supabaseRest(
   init: RequestInit,
 ): Promise<{ status: number; data: unknown }> {
   const url = process.env.SUPABASE_URL;
-  const serviceKey = process.env.SUPABASE_SECRET_KEY;
+  const serviceKey =
+    process.env.SUPABASE_SECRET_KEY ??
+    process.env.SUPABASE_SERVICE_ROLE_KEY;
   if (!url || !serviceKey) {
     throw new Error("SUPABASE_URL / SUPABASE_SECRET_KEY not configured");
   }
@@ -100,7 +102,10 @@ export async function handler(event: NetlifyEvent): Promise<NetlifyResponse> {
     return json(404, { error: "not_found" });
   }
 
-  if (!process.env.SUPABASE_URL || !process.env.SUPABASE_SECRET_KEY) {
+  if (
+    !process.env.SUPABASE_URL ||
+    !(process.env.SUPABASE_SECRET_KEY ?? process.env.SUPABASE_SERVICE_ROLE_KEY)
+  ) {
     return json(503, { error: "not_configured" });
   }
 

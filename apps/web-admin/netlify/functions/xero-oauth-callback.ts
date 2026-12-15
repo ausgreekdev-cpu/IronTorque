@@ -38,7 +38,12 @@ function redirect(location: string): NetlifyResponse {
 }
 
 function stateSecret(): string | null {
-  return process.env.XERO_STATE_SECRET ?? process.env.SUPABASE_SECRET_KEY ?? null;
+  return (
+    process.env.XERO_STATE_SECRET ??
+    process.env.SUPABASE_SECRET_KEY ??
+    process.env.SUPABASE_SERVICE_ROLE_KEY ??
+    null
+  );
 }
 
 /** Verify `base64url(payload).hexHmacSha256(payload)` signed state. */
@@ -106,7 +111,9 @@ async function storeRefreshTokenInVault(
   refreshToken: string,
 ): Promise<boolean> {
   const url = process.env.SUPABASE_URL;
-  const serviceKey = process.env.SUPABASE_SECRET_KEY;
+  const serviceKey =
+    process.env.SUPABASE_SECRET_KEY ??
+    process.env.SUPABASE_SERVICE_ROLE_KEY;
   if (!url || !serviceKey) return false;
   const res = await fetch(`${url}/rest/v1/rpc/store_integration_secret`, {
     method: "POST",

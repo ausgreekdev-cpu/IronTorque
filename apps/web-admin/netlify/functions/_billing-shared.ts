@@ -39,7 +39,12 @@ export function supabaseUrl(): string | null {
 }
 
 export function serviceKey(): string | null {
-  return process.env.SUPABASE_SECRET_KEY ?? null;
+  // New sb_secret_ keys preferred; legacy service_role JWT accepted as fallback.
+  return (
+    process.env.SUPABASE_SECRET_KEY ??
+    process.env.SUPABASE_SERVICE_ROLE_KEY ??
+    null
+  );
 }
 
 export interface VerifiedUser {
