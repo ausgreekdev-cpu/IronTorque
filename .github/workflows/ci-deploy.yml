@@ -104,6 +104,17 @@ jobs:
         with:
           distribution: temurin
           java-version: 21
+      # Cache Gradle distribution + dependencies: cold runs download the
+      # full AGP dependency tree from Maven Central/Google and can hit
+      # HTTP 429 rate limits (observed 2026-12-15).
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: ${{ runner.os }}-gradle-${{ hashFiles('apps/field-mobile/android/**/*.gradle', 'apps/field-mobile/android/gradle/wrapper/gradle-wrapper.properties', 'apps/field-mobile/android/capacitor.settings.gradle') }}
+          restore-keys: |
+            ${{ runner.os }}-gradle-
       # GitHub ubuntu runners ship the Android SDK + sdkmanager preinstalled;
       # android-actions/setup-android@v3 currently fails installing the
       # removed legacy `tools` package, so drive sdkmanager directly.
